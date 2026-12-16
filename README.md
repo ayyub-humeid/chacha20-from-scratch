@@ -1,6 +1,6 @@
 # ChaCha20-Poly1305
 
-[العربية](README.ar.md)
+**[Live demo](https://ayyub-humeid.github.io/chacha20-from-scratch/)** | [العربية](README.ar.md)
 
 Authenticated encryption ([RFC 8439](https://www.rfc-editor.org/rfc/rfc8439)) written in JavaScript without cryptography libraries.
 

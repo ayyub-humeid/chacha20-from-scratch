@@ -2,7 +2,7 @@
 
 # ChaCha20-Poly1305
 
-[English](README.md)
+**[جرّب الموقع](https://ayyub-humeid.github.io/chacha20-from-scratch/)** | [English](README.md)
 
 تشفير موثَّق حسب [RFC 8439](https://www.rfc-editor.org/rfc/rfc8439)، مكتوب بلغة JavaScript بدون مكتبات تشفير.
 
