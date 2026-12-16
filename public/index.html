@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تشفير ChaCha20-Poly1305</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+    <header>
+        <h1>اختم رسالتك</h1>
+        <p>تشفير ChaCha20-Poly1305. شفّر رسالة، ثم حاول تعبث فيها وشوف إذا الختم بيكشفك. <a href="help.html">طريقة الاستخدام</a></p>
+    </header>
+
+    <div id="error" role="alert"></div>
+
+    <section>
+        <h2>التشفير</h2>
+        <form id="encrypt-form">
+            <label for="message">الرسالة</label>
+            <textarea id="message" dir="auto" maxlength="2000" required></textarea>
+            <label for="aad">بيانات مرافقة (AAD)، اختيارية ولا تُشفَّر</label>
+            <input type="text" id="aad" dir="auto">
+            <div class="row">
+                <button class="main">شفّر الرسالة</button>
+                <label class="file">افتح ملف مشفّر
+                    <input type="file" id="load" accept=".json">
+                </label>
+            </div>
+        </form>
+    </section>
+
+    <section id="sealed" hidden>
+        <h2>الرسالة المشفّرة</h2>
+
+        <label for="key">المفتاح (32 بايت). لا يُحفظ في الملف، انسخه عندك</label>
+        <input type="text" id="key" class="hex" spellcheck="false" autocomplete="off">
+
+        <span class="name">الرقم العشوائي (Nonce)</span>
+        <output id="nonce" class="hex"></output>
+
+        <span class="name">النص المشفّر</span>
+        <p class="hint">اضغط على أي بايت لتغيّر فيه بِت واحد.</p>
+        <div id="bytes"></div>
+
+        <label for="aad-check">البيانات المرافقة عند الفتح</label>
+        <input type="text" id="aad-check" dir="auto">
+
+        <div id="seal" class="seal" aria-live="polite">
+            <strong id="seal-state"></strong>
+            <span id="tag" class="hex"></span>
+        </div>
+
+        <div class="row">
+            <button type="button" class="main" id="open">افتح وتحقّق</button>
+            <button type="button" id="wrong-key">جرّب مفتاح غلط</button>
+            <button type="button" id="restore">رجّع الأصل</button>
+            <button type="button" id="save">نزّل الملف</button>
+        </div>
+
+        <div id="verdict" dir="auto" aria-live="polite"></div>
+    </section>
+</main>
+
+<script src="crypto.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+
+// data: the sealed message as produced or loaded. flipped: tampered byte positions
+let data = null;
+let flipped = new Set();
+
+const errors = {
+    "Authentication failed: Invalid tag": "الختم مكسور: المفتاح أو النص أو البيانات المرافقة تغيّرت، فما انفتحت الرسالة.",
+    "Key must be 32 bytes": "المفتاح لازم يكون 64 خانة hex (32 بايت).",
+    "Key must be a valid hex string": "المفتاح فيه خطأ: المسموح أرقام وحروف من a إلى f بعدد زوجي.",
+    "Nonce must be 12 bytes": "الـ Nonce في الملف لازم يكون 12 بايت.",
+    "Tag must be 16 bytes": "الختم في الملف لازم يكون 16 بايت.",
+    "Message cannot be empty": "اكتب رسالة أولاً."
+};
+
+// Runs entirely in this browser: the key never leaves the device
+function randomBytes(size) {
+    return Buffer.from(crypto.getRandomValues(new Uint8Array(size)));
+}
+
+function encrypt(message, aad) {
+    if (!message.trim()) throw new Error(errors["Message cannot be empty"]);
+    const key = randomBytes(32);
+    const nonce = randomBytes(12);
+    const { ciphertext, tag } = aead.chacha20Poly1305Encrypt(
+        Buffer.from(message), Buffer.from(aad), key, nonce);
+    return {
+        key: key.toString("hex"),
+        nonce: nonce.toString("hex"),
+        ciphertext: ciphertext.toString("hex"),
+        tag: tag.toString("hex"),
+        aad
+    };
+}
+
+// Buffer.from(..., "hex") does not reject bad input, so check first
+function fromHex(value) {
+    if (!/^([0-9a-f]{2})*$/i.test(value)) throw new Error("Key must be a valid hex string");
+    return Buffer.from(value, "hex");
+}
+
+function decrypt({ ciphertext, tag, key, nonce, aad }) {
+    try {
+        return aead.chacha20Poly1305Decrypt(
+            fromHex(ciphertext), Buffer.from(aad), fromHex(tag), fromHex(key), fromHex(nonce)
+        ).toString("utf8");
+    } catch (error) {
+        throw new Error(errors[error.message] || error.message);
+    }
+}
+
+function currentCiphertext() {
+    return data.ciphertext.match(/../g)
+        ?.map((hex, i) => flipped.has(i)
+            ? (parseInt(hex, 16) ^ 1).toString(16).padStart(2, "0")
+            : hex)
+        .join("") || "";
+}
+
+function resetSeal() {
+    $("seal").className = "seal";
+    $("seal-state").textContent = "الختم (Tag)، لم يُفحص بعد";
+    $("verdict").textContent = "";
+}
+
+function renderBytes() {
+    const buttons = (data.ciphertext.match(/../g) || []).map((hex, i) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = hex;
+        button.setAttribute("aria-pressed", "false");
+        button.setAttribute("aria-label", "بايت " + (i + 1) + ": " + hex);
+        button.onclick = () => {
+            flipped.has(i) ? flipped.delete(i) : flipped.add(i);
+            button.textContent = currentCiphertext().slice(i * 2, i * 2 + 2);
+            button.setAttribute("aria-pressed", flipped.has(i));
+            resetSeal();
+        };
+        return button;
+    });
+    $("bytes").replaceChildren(...buttons);
+}
+
+function show() {
+    flipped = new Set();
+    $("key").value = data.key;
+    $("nonce").value = data.nonce;
+    $("tag").textContent = data.tag;
+    $("aad-check").value = data.aad;
+    $("sealed").hidden = false;
+    renderBytes();
+    resetSeal();
+}
+
+$("encrypt-form").onsubmit = (event) => {
+    event.preventDefault();
+    $("error").textContent = "";
+    try {
+        data = encrypt($("message").value, $("aad").value);
+        show();
+        $("sealed").scrollIntoView({ block: "start" });
+    } catch (error) {
+        $("error").textContent = error.message;
+        $("error").scrollIntoView({ block: "nearest" });
+    }
+};
+
+$("open").onclick = () => {
+    resetSeal();
+    try {
+        const message = decrypt({
+            ciphertext: currentCiphertext(),
+            tag: data.tag,
+            nonce: data.nonce,
+            key: $("key").value.trim(),
+            aad: $("aad-check").value
+        });
+        $("seal").className = "seal intact";
+        $("seal-state").textContent = "الختم سليم";
+        $("verdict").textContent = message;
+    } catch (error) {
+        $("seal").className = "seal broken";
+        $("seal-state").textContent = "ما انفتحت";
+        $("verdict").textContent = error.message;
+    }
+};
+
+$("wrong-key").onclick = () => {
+    const bytes = crypto.getRandomValues(new Uint8Array(32));
+    $("key").value = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+    $("open").click();
+};
+
+$("restore").onclick = show;
+$("key").oninput = resetSeal;
+$("aad-check").oninput = resetSeal;
+
+// Same file format as src/main.js (the key is never written)
+$("save").onclick = () => {
+    const file = { nonce: data.nonce, ciphertext: currentCiphertext(), tag: data.tag };
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(file, null, 4)], { type: "application/json" }));
+    link.download = "encrypted-data.json";
+    link.click();
+    URL.revokeObjectURL(link.href);
+};
+
+$("load").onchange = async (event) => {
+    const [file] = event.target.files;
+    event.target.value = "";
+    if (!file) return;
+    $("error").textContent = "";
+    try {
+        const { nonce, ciphertext, tag } = JSON.parse(await file.text());
+        const isHex = (v) => typeof v === "string" && /^([0-9a-f]{2})*$/i.test(v);
+        if (![nonce, ciphertext, tag].every(isHex) || ciphertext.length > 20000) throw new Error();
+        data = { nonce, ciphertext, tag, key: "", aad: "" };
+        show();
+        $("key").focus();
+    } catch {
+        $("error").textContent = "الملف غير صالح. المطلوب JSON فيه nonce و ciphertext و tag بصيغة hex، والنص لا يتجاوز 10000 بايت.";
+    }
+};
+</script>
+</body>
+</html>

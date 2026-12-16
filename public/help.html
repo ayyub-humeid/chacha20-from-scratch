@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>طريقة الاستخدام</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+    <header>
+        <h1>طريقة الاستخدام</h1>
+        <p><a href="index.html">ارجع للبرنامج</a></p>
+    </header>
+
+    <section>
+        <h2>شفّر وافتح</h2>
+        <ol>
+            <li>اكتب رسالتك واضغط <strong>شفّر الرسالة</strong>.</li>
+            <li>اضغط <strong>افتح وتحقّق</strong>.</li>
+            <li>يصير الشريط أخضر وتظهر رسالتك.</li>
+        </ol>
+    </section>
+
+    <section>
+        <h2>جرّب تكسر الختم</h2>
+        <p>كل تجربة من هذه تجعل الشريط أحمر ولا تنفتح الرسالة:</p>
+        <ul>
+            <li>اضغط على أي بايت مشفّر، ثم افتح.</li>
+            <li>اضغط <strong>جرّب مفتاح غلط</strong>.</li>
+            <li>غيّر <strong>البيانات المرافقة عند الفتح</strong>، ثم افتح.</li>
+        </ul>
+        <p>زر <strong>رجّع الأصل</strong> يلغي تغييراتك.</p>
+    </section>
+
+    <section>
+        <h2>أرسل رسالة لشخص آخر</h2>
+        <ol>
+            <li>اضغط <strong>نزّل الملف</strong>.</li>
+            <li>أرسل له الملف، وأرسل المفتاح بطريقة منفصلة.</li>
+            <li>هو يضغط <strong>افتح ملف مشفّر</strong>، ويلصق المفتاح، ثم <strong>افتح وتحقّق</strong>.</li>
+        </ol>
+        <p>الملف لا يحتوي المفتاح ولا البيانات المرافقة.</p>
+    </section>
+
+    <section>
+        <h2>معاني الكلمات</h2>
+        <dl>
+            <dt><strong>المفتاح</strong></dt>
+            <dd>سرّي، وبدونه لا تنفتح الرسالة.</dd>
+            <dt><strong>Nonce</strong></dt>
+            <dd>رقم عشوائي جديد لكل رسالة، وليس سرياً.</dd>
+            <dt><strong>الختم (Tag)</strong></dt>
+            <dd>يكشف أي تغيير في الرسالة المشفّرة.</dd>
+            <dt><strong>البيانات المرافقة (AAD)</strong></dt>
+            <dd>معلومة اختيارية لا تُشفَّر، لكن الختم يحميها من التغيير.</dd>
+        </dl>
+    </section>
+</main>
+</body>
+</html>
