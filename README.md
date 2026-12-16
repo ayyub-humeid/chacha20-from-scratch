@@ -1,0 +1,85 @@
+# ChaCha20-Poly1305
+
+[العربية](README.ar.md)
+
+Authenticated encryption ([RFC 8439](https://www.rfc-editor.org/rfc/rfc8439)) written in JavaScript without cryptography libraries.
+
+- **ChaCha20** encrypts the message.
+- **Poly1305** adds a tag that detects any change to the encrypted data.
+
+> Educational project, not security audited. Do not use it to protect real data.
+
+## Contents
+
+- [Web page](#web-page)
+- [Terminal](#terminal)
+- [Project structure](#project-structure)
+
+## Web page
+
+Double-click `index.html` in the project folder. Nothing to install. The interface is in Arabic.
+
+### Encrypt and open
+
+1. Type a message and press **شفّر الرسالة** (Encrypt).
+2. Press **افتح وتحقّق** (Open and verify).
+3. The strip turns green and your message appears.
+
+### Test the security
+
+Each of these turns the strip red:
+
+| Experiment | What to do |
+|---|---|
+| Tampering | Click any encrypted byte, then open |
+| Wrong key | Press **جرّب مفتاح غلط** (Try a wrong key) |
+| Changed AAD | Edit **البيانات المرافقة عند الفتح** (AAD at opening), then open |
+
+Press **رجّع الأصل** (Restore) to undo your changes.
+
+### Send a message
+
+1. Press **نزّل الملف** (Download) to get `encrypted-data.json`.
+2. Send the file and the key separately.
+3. The receiver presses **افتح ملف مشفّر** (Open encrypted file), pastes the key, then opens it.
+
+The file does not contain the key or the AAD.
+
+## Terminal
+
+Requires [Node.js](https://nodejs.org). Run these from the project folder.
+
+**Run the program**
+
+```bash
+node src/main.js
+```
+
+It asks for a message, encrypts it to `encrypted-data.json`, decrypts it, then checks that a wrong key and modified data are rejected.
+
+**Run a test**
+
+```bash
+node tests/test-aead-encrypt.js
+```
+
+Tests print their results. Compare them with the test vectors in RFC 8439.
+
+**Rebuild the web page** (only after editing `src/`)
+
+```bash
+node build.js
+```
+
+## Project structure
+
+| Path | Contents |
+|---|---|
+| `src/chacha20.js` | ChaCha20 cipher |
+| `src/poly1305.js` | Poly1305 tag |
+| `src/aead.js` | Encrypt, decrypt and verify |
+| `src/utils.js` | Helpers |
+| `src/main.js` | Terminal program |
+| `public/` | Web page |
+| `tests/` | Test scripts |
+| `build.js` | Builds `public/crypto.js` from `src/` |
