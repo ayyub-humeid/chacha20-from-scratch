@@ -1,0 +1,5 @@
+encrypted-data.json
+.impeccable/
+.claude/
+.playwright-mcp/
+node_modules/
