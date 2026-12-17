@@ -120,4 +120,5 @@ dd { margin: 0 0 12px; }
 .check { margin-top: 12px; }
 .check .hex { font-size: .75rem; color: var(--muted); }
 
-footer { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: .9rem; color: var(--muted); }
+footer { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: .95rem; }
+footer a { color: var(--ink); font-weight: 500; }
