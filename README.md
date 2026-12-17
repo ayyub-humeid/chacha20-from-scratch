@@ -22,7 +22,7 @@ Authenticated encryption ([RFC 8439](https://www.rfc-editor.org/rfc/rfc8439)) wr
 
 - Accepts UTF-8 text, including Arabic.
 - Shows the encrypted text as Hex, then decrypts it back to the original.
-- Generates a random 32-byte key and shows it. The web page also lets you type your own key.
+- Generates a random 32-byte key and shows it. The web page also lets you paste a key to open a message.
 - Generates a new random 12-byte nonce for every encryption and saves it with the encrypted text.
 - Shows a clear message, without crashing, for an empty message, a wrong key, or damaged encrypted data.
 - Self-test with the official RFC 8439 test vectors.
