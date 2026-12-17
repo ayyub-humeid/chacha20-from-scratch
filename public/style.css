@@ -115,3 +115,7 @@ button:hover, .file:hover { background: var(--tape); color: var(--ink); }
 a { color: inherit; text-underline-offset: 3px; }
 li { margin-bottom: 4px; }
 dd { margin: 0 0 12px; }
+
+#selftest-result .seal { margin-top: 18px; }
+.check { margin-top: 12px; }
+.check .hex { font-size: .75rem; color: var(--muted); }

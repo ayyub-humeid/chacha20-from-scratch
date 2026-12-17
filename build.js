@@ -3,7 +3,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-const modules = ["utils", "chacha20", "poly1305", "aead"];
+const modules = ["utils", "chacha20", "poly1305", "aead", "selftest"];
 
 // The parts of Node's Buffer that src uses, for the browser
 const bufferShim = `
@@ -56,6 +56,7 @@ const require = (name) => modules[name];
 ${wrapped.join("\n\n")}
 
 globalThis.aead = modules["./aead"];
+globalThis.selftest = modules["./selftest"];
 globalThis.Buffer = Buffer;
 })();
 `);

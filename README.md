@@ -37,6 +37,10 @@ Each of these turns the strip red:
 
 Press **رجّع الأصل** (Restore) to undo your changes.
 
+### Self-test
+
+Press **شغّل التحقق الذاتي** (Run self-test). It runs the official RFC 8439 test vectors and shows that every result matches.
+
 ### Send a message
 
 1. Press **نزّل الملف** (Download) to get `encrypted-data.json`.
@@ -57,7 +61,13 @@ node src/main.js
 
 It asks for a message, encrypts it to `encrypted-data.json`, decrypts it, then checks that a wrong key and modified data are rejected.
 
-**Run a test**
+**Run the self-test** (official RFC 8439 vectors, prints PASS or FAIL)
+
+```bash
+node src/selftest.js
+```
+
+**Run a single test**
 
 ```bash
 node tests/test-aead-encrypt.js
@@ -80,6 +90,7 @@ node build.js
 | `src/aead.js` | Encrypt, decrypt and verify |
 | `src/utils.js` | Helpers |
 | `src/main.js` | Terminal program |
+| `src/selftest.js` | Self-test with the RFC 8439 vectors |
 | `public/` | Web page |
 | `tests/` | Test scripts |
 | `build.js` | Builds `public/crypto.js` from `src/` |

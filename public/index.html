@@ -64,6 +64,15 @@
 
         <div id="verdict" dir="auto" aria-live="polite"></div>
     </section>
+
+    <section>
+        <h2>التحقق الذاتي</h2>
+        <p class="hint">يشغّل متجهات الاختبار الرسمية من RFC 8439 على الكود نفسه، ويقارن الناتج بالقيم المتوقعة.</p>
+        <div class="row">
+            <button type="button" class="main" id="selftest">شغّل التحقق الذاتي</button>
+        </div>
+        <div id="selftest-result" aria-live="polite"></div>
+    </section>
 </main>
 
 <script src="crypto.js"></script>
@@ -118,6 +127,36 @@ function decrypt({ ciphertext, tag, key, nonce, aad }) {
         throw new Error(errors[error.message] || error.message);
     }
 }
+
+$("selftest").onclick = () => {
+    const { passed, checks } = selftest.runSelfTest();
+    const box = $("selftest-result");
+    const summary = document.createElement("div");
+    summary.className = "seal " + (passed ? "intact" : "broken");
+    const title = document.createElement("strong");
+    title.textContent = passed
+        ? "نجح التحقق الذاتي: " + checks.length + " من " + checks.length + " مطابقة"
+        : "فشل التحقق الذاتي";
+    summary.append(title);
+    const items = checks.map((c) => {
+        const item = document.createElement("div");
+        item.className = "check";
+        const name = document.createElement("strong");
+        name.textContent = (c.passed ? "ناجح: " : "فشل: ") + c.name;
+        const actual = document.createElement("div");
+        actual.className = "hex";
+        actual.textContent = c.actual;
+        item.append(name, actual);
+        if (!c.passed) {
+            const expected = document.createElement("div");
+            expected.className = "hex";
+            expected.textContent = "المتوقع: " + c.expected;
+            item.append(expected);
+        }
+        return item;
+    });
+    box.replaceChildren(summary, ...items);
+};
 
 function currentCiphertext() {
     return data.ciphertext.match(/../g)
