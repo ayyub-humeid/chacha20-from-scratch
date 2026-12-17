@@ -11,9 +11,27 @@ Authenticated encryption ([RFC 8439](https://www.rfc-editor.org/rfc/rfc8439)) wr
 
 ## Contents
 
+- [Features and requirements](#features-and-requirements)
 - [Web page](#web-page)
 - [Terminal](#terminal)
 - [Project structure](#project-structure)
+
+## Features and requirements
+
+**Features**
+
+- Accepts UTF-8 text, including Arabic.
+- Shows the encrypted text as Hex, then decrypts it back to the original.
+- Generates a random 32-byte key and shows it. The web page also lets you type your own key.
+- Generates a new random 12-byte nonce for every encryption and saves it with the encrypted text.
+- Shows a clear message, without crashing, for an empty message, a wrong key, or damaged encrypted data.
+- Self-test with the official RFC 8439 test vectors.
+
+**Requirements**
+
+- Web page: any modern browser. No installation, server or internet connection (the page only uses an optional web font).
+- Terminal: [Node.js](https://nodejs.org) 18 or newer. No packages to install.
+- It runs on another device without any change: copy the project folder and open it.
 
 ## Web page
 
